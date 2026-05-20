@@ -12,10 +12,24 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Pull from DockerHub & Push to ACR
-        uses: lujian0571/docker-mirrors@main
+      - name: Login to Aliyun ACR
+        uses: docker/login-action@v3
         with:
-          IMAGE: ${{ github.event.inputs.image }}
-          TARGET_REGISTRY: ${{ secrets.ALIYUN_REGISTRY }}/${{ secrets.ALIYUN_NAMESPACE }}
-          REGISTRY_USERNAME: ${{ secrets.ALIYUN_USERNAME }}
-          REGISTRY_PASSWORD: ${{ secrets.ALIYUN_PASSWORD }}
+          registry: ${{ secrets.ALIYUN_REGISTRY }}
+          username: ${{ secrets.ALIYUN_USERNAME }}
+          password: ${{ secrets.ALIYUN_PASSWORD }}
+
+      - name: Pull, Tag and Push
+        run: |
+          # 定义变量
+          ORIGINAL_IMAGE=${{ github.event.inputs.image }}
+          TARGET_IMAGE=${{ secrets.ALIYUN_REGISTRY }}/${{ secrets.ALIYUN_NAMESPACE }}/${ORIGINAL_IMAGE}
+
+          # 拉取DockerHub镜像
+          docker pull $ORIGINAL_IMAGE
+
+          # 打阿里云ACR标签
+          docker tag $ORIGINAL_IMAGE $TARGET_IMAGE
+
+          # 推送到阿里云ACR
+          docker push $TARGET_IMAGE
