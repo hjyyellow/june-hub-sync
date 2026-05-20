@@ -1,0 +1,21 @@
+name: Sync DockerHub to Aliyun ACR
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'DockerHub image (e.g. nginx:1.26)'
+        required: true
+        type: string
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull from DockerHub & Push to ACR
+        uses: lujian0571/docker-mirrors@main
+        with:
+          IMAGE: ${{ github.event.inputs.image }}
+          TARGET_REGISTRY: ${{ secrets.ALIYUN_REGISTRY }}/${{ secrets.ALIYUN_NAMESPACE }}
+          REGISTRY_USERNAME: ${{ secrets.ALIYUN_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.ALIYUN_PASSWORD }}
